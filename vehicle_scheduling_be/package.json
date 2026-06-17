@@ -1,0 +1,12 @@
+{
+  "name": "vehicle_scheduling_be",
+  "version": "1.0.0",
+  "description": "Vehicle Maintenance Scheduler backend solving 0/1 Knapsack optimization",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  }
+}

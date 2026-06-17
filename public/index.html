@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AffordMed Hiring Evaluation - Dashboard</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Marked.js Markdown Parser -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    /* Design Tokens */
+    :root {
+      --bg-gradient: radial-gradient(circle at 10% 20%, rgb(15, 23, 42) 0%, rgb(9, 13, 26) 90%);
+      --panel-bg: rgba(30, 41, 59, 0.45);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      
+      --color-primary: #0ea5e9;    /* Sky Blue */
+      --color-success: #10b981;    /* Emerald */
+      --color-warning: #f59e0b;    /* Amber */
+      --color-result: #a855f7;     /* Purple */
+      --color-event: #14b8a6;      /* Teal */
+
+      --shadow-soft: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    /* Reset & Base styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 50px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Header styling */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-success));
+      width: 45px;
+      height: 45px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(14, 165, 233, 0.4);
+    }
+
+    .brand-logo i {
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .brand-title h1 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--color-success);
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .badge-status span {
+      width: 8px;
+      height: 8px;
+      background-color: var(--color-success);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.5; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.5; }
+    }
+
+    /* Nav Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--panel-border);
+      margin-bottom: 30px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: var(--color-primary);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card Panels */
+    .panel-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 30px;
+    }
+
+    .panel-header {
+      margin-bottom: 25px;
+    }
+
+    .panel-header h2 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      background: linear-gradient(to right, #fff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .panel-header p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 25px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Tables */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      margin-top: 10px;
+    }
+
+    th {
+      font-family: var(--font-display);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+
+    .btn {
+      background: var(--color-primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--panel-border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Notification Badges */
+    .badge-type {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-placement {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--color-warning);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-result {
+      background: rgba(168, 85, 247, 0.15);
+      color: var(--color-result);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+
+    .badge-event {
+      background: rgba(20, 184, 166, 0.15);
+      color: var(--color-event);
+      border: 1px solid rgba(20, 184, 166, 0.3);
+    }
+
+    /* Depot Cards */
+    .depot-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .depot-card:hover {
+      border-color: var(--color-primary);
+      background: rgba(14, 165, 233, 0.04);
+    }
+
+    .depot-card.active {
+      border-color: var(--color-primary);
+      background: rgba(14, 165, 233, 0.1);
+      box-shadow: 0 0 15px rgba(14, 165, 233, 0.15);
+    }
+
+    .depot-card h4 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .depot-card p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Markdown Docs Render Styling */
+    .markdown-body {
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+      font-family: var(--font-display);
+      color: #fff;
+      margin-top: 30px;
+      margin-bottom: 15px;
+    }
+
+    .markdown-body h2 {
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 8px;
+    }
+
+    .markdown-body p {
+      margin-bottom: 15px;
+    }
+
+    .markdown-body ul, .markdown-body ol {
+      margin-bottom: 15px;
+      padding-left: 20px;
+    }
+
+    .markdown-body li {
+      margin-bottom: 5px;
+    }
+
+    .markdown-body code {
+      background: rgba(15, 23, 42, 0.8);
+      padding: 3px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 13px;
+      color: var(--color-primary);
+    }
+
+    .markdown-body pre {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin-bottom: 20px;
+      border: 1px solid var(--panel-border);
+    }
+
+    .markdown-body pre code {
+      background: transparent;
+      padding: 0;
+      color: #e2e8f0;
+    }
+
+    .markdown-body blockquote {
+      border-left: 4px solid var(--color-primary);
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.02);
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-server"></i>
+        </div>
+        <div class="brand-title">
+          <h1>AffordMed</h1>
+          <p>Hiring Evaluation Dashboard</p>
+        </div>
+      </div>
+      <div class="badge-status">
+        <span></span> Localhost Active
+      </div>
+    </header>
+
+    <!-- Tabs Menu -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('overview')"><i class="fa-solid fa-chart-line"></i> Overview</button>
+      <button class="tab-btn" onclick="switchTab('priority')"><i class="fa-solid fa-inbox"></i> Priority Inbox (Heap)</button>
+      <button class="tab-btn" onclick="switchTab('scheduler')"><i class="fa-solid fa-truck-ramp-box"></i> Scheduler (Knapsack)</button>
+      <button class="tab-btn" onclick="switchTab('docs')"><i class="fa-solid fa-file-lines"></i> System Design Docs</button>
+    </nav>
+
+    <!-- Overview Panel -->
+    <div id="overview" class="tab-panel active">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>Campus Hiring Assessment Dashboard</h2>
+          <p>Manage and simulate all backend stages from the AffordMed technical assessment.</p>
+        </div>
+        <div class="grid-2">
+          <div class="panel-card" style="background: rgba(15, 23, 42, 0.2); margin-bottom: 0;">
+            <h3 style="margin-bottom: 12px; font-family: var(--font-display);"><i class="fa-solid fa-inbox" style="color: var(--color-primary);"></i> Priority Inbox Simulator</h3>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px;">
+              Simulates Stage 6. Uses an in-memory Min-Heap to sort placement, results, and event notifications based on type weight and timestamp.
+            </p>
+            <button class="btn" onclick="switchTab('priority')">Open Simulator</button>
+          </div>
+          <div class="panel-card" style="background: rgba(15, 23, 42, 0.2); margin-bottom: 0;">
+            <h3 style="margin-bottom: 12px; font-family: var(--font-display);"><i class="fa-solid fa-truck-ramp-box" style="color: var(--color-success);"></i> Knapsack Task Optimizer</h3>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px;">
+              Simulates the Vehicle Maintenance Scheduler. Pick tasks dynamically for depot hour budgets using 0/1 Knapsack dynamic programming.
+            </p>
+            <button class="btn" onclick="switchTab('scheduler')">Open Optimizer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Priority Inbox Panel -->
+    <div id="priority" class="tab-panel">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>Stage 6: Priority Inbox Simulator</h2>
+          <p>Insert notifications dynamically. The Min-Heap ranks Placement > Result > Event, breaking ties with recency, maintaining the Top 10.</p>
+        </div>
+
+        <div class="grid-2" style="grid-template-columns: 320px 1fr;">
+          <!-- Add notification form -->
+          <div>
+            <div class="panel-card" style="background: rgba(0, 0, 0, 0.15); padding: 20px;">
+              <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 15px;">Create Notification</h3>
+              <form id="notif-form" onsubmit="addNotification(event)">
+                <div class="form-group">
+                  <label for="notif-type">Notification Type</label>
+                  <select id="notif-type" required>
+                    <option value="Placement">Placement (Weight 3)</option>
+                    <option value="Result">Result (Weight 2)</option>
+                    <option value="Event">Event (Weight 1)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="notif-message">Message Content</label>
+                  <textarea id="notif-message" rows="3" placeholder="e.g. Google Placement drive open" required></textarea>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;"><i class="fa-solid fa-plus"></i> Push to Inbox</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Priority display list -->
+          <div>
+            <div class="panel-card" style="background: rgba(0, 0, 0, 0.15); padding: 20px;">
+              <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+                <span>🌟 Top 10 Priority Inbox</span>
+                <span style="font-size: 12px; color: var(--text-muted);">Capacity: 10</span>
+              </h3>
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Type</th>
+                      <th>Message</th>
+                      <th>Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody id="priority-list">
+                    <!-- Loaded dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Raw stream lists -->
+        <div class="panel-card" style="background: rgba(0, 0, 0, 0.15); margin-top: 25px; padding: 20px;">
+          <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 15px;">Raw Notification Event Stream (Chronological)</h3>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Type</th>
+                  <th>Message</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="raw-stream-list">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vehicle Scheduler Panel -->
+    <div id="scheduler" class="tab-panel">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>Vehicle Maintenance Task Scheduler</h2>
+          <p>Perform Knapsack DP allocation. Select a depot card to view its tasks, modify values, and run the optimization.</p>
+        </div>
+
+        <!-- Depot Picker -->
+        <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 15px;">1. Select Depot</h3>
+        <div class="grid-3" id="depots-picker-list" style="margin-bottom: 30px;">
+          <!-- Depots loaded dynamically -->
+        </div>
+
+        <div class="grid-2">
+          <!-- Pending Tasks List -->
+          <div>
+            <div class="panel-card" style="background: rgba(0, 0, 0, 0.15); padding: 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="font-family: var(--font-display); font-size: 18px;">2. Depot Pending Tasks</h3>
+                <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px;" onclick="addNewTaskInput()"><i class="fa-solid fa-plus"></i> Add Task</button>
+              </div>
+              <div class="table-container">
+                <table id="pending-tasks-table">
+                  <thead>
+                    <tr>
+                      <th>Task ID</th>
+                      <th style="width: 100px;">Duration (h)</th>
+                      <th style="width: 100px;">Impact</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pending-tasks-list">
+                    <!-- Tasks loaded dynamically -->
+                  </tbody>
+                </table>
+              </div>
+              <button class="btn" style="width: 100%; margin-top: 20px;" onclick="runSchedulerOptimization()"><i class="fa-solid fa-calculator"></i> Run Knapsack Solver</button>
+            </div>
+          </div>
+
+          <!-- Optimization Output -->
+          <div>
+            <div class="panel-card" style="background: rgba(0, 0, 0, 0.15); padding: 20px;">
+              <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 15px;">🏆 Optimization Schedule Results</h3>
+              <div id="schedule-empty-state" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+                <i class="fa-solid fa-chart-pie" style="font-size: 40px; margin-bottom: 10px; opacity: 0.5;"></i>
+                <p>Run the Knapsack Solver to compute the optimal scheduled tasks.</p>
+              </div>
+              <div id="schedule-results" style="display: none;">
+                <div class="grid-2" style="margin-bottom: 20px;">
+                  <div style="background: rgba(14, 165, 233, 0.1); border: 1px solid rgba(14, 165, 233, 0.3); padding: 12px; border-radius: 10px; text-align: center;">
+                    <h4 style="font-size: 13px; color: var(--color-primary); text-transform: uppercase;">Max Impact</h4>
+                    <p id="result-max-impact" style="font-size: 24px; font-weight: 700; font-family: var(--font-display); color: #fff;">0</p>
+                  </div>
+                  <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); padding: 12px; border-radius: 10px; text-align: center;">
+                    <h4 style="font-size: 13px; color: var(--color-success); text-transform: uppercase;">Hours Scheduled</h4>
+                    <p id="result-total-duration" style="font-size: 24px; font-weight: 700; font-family: var(--font-display); color: #fff;">0</p>
+                  </div>
+                </div>
+                <h4 style="font-family: var(--font-display); font-size: 15px; margin-bottom: 10px;">Chosen Tasks (To Service)</h4>
+                <div class="table-container">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Task ID</th>
+                        <th>Duration (h)</th>
+                        <th>Impact</th>
+                      </tr>
+                    </thead>
+                    <tbody id="chosen-tasks-list">
+                      <!-- Results populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Docs Panel -->
+    <div id="docs" class="tab-panel">
+      <div class="panel-card">
+        <div style="display: flex; gap: 10px; margin-bottom: 25px;">
+          <button class="btn" id="doc-design-btn" onclick="loadDoc('design')">System Design Spec</button>
+          <button class="btn btn-secondary" id="doc-walkthrough-btn" onclick="loadDoc('walkthrough')">Walkthrough Summary</button>
+        </div>
+        <div class="panel-card" style="background: rgba(15, 23, 42, 0.85); border-color: rgba(255,255,255,0.05); padding: 40px;">
+          <div id="markdown-viewer" class="markdown-body">
+            <!-- Markdown content loaded here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Tab switching
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+
+      const currentBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.innerText.toLowerCase().includes(tabId.substring(0, 4)));
+      if (currentBtn) currentBtn.classList.add('active');
+      
+      const currentPanel = document.getElementById(tabId);
+      if (currentPanel) currentPanel.classList.add('active');
+
+      if (tabId === 'priority') {
+        loadPriorityInbox();
+      } else if (tabId === 'scheduler') {
+        loadScheduler();
+      } else if (tabId === 'docs') {
+        loadDoc('design');
+      }
+    }
+
+    // --- Stage 6: Priority Inbox logic ---
+    async function loadPriorityInbox() {
+      try {
+        const res = await fetch('/api/notifications');
+        const data = await res.json();
+        if (data.success) {
+          renderPriorityLists(data.all, data.priority);
+        }
+      } catch (e) {
+        console.error("Failed to load notifications", e);
+      }
+    }
+
+    function renderPriorityLists(all, priority) {
+      // 1. Render Top 10 priority
+      const pList = document.getElementById('priority-list');
+      pList.innerHTML = '';
+      priority.forEach((n, idx) => {
+        const typeClass = `badge-${n.Type.toLowerCase()}`;
+        pList.innerHTML += `
+          <tr>
+            <td><strong>${idx + 1}</strong></td>
+            <td><span class="badge-type ${typeClass}">${n.Type}</span></td>
+            <td>${escapeHtml(n.Message)}</td>
+            <td><code style="color: var(--text-muted); font-size:12px;">${n.Timestamp}</code></td>
+          </tr>
+        `;
+      });
+
+      // 2. Render Raw event stream
+      const rawList = document.getElementById('raw-stream-list');
+      rawList.innerHTML = '';
+      all.forEach(n => {
+        const typeClass = `badge-${n.Type.toLowerCase()}`;
+        rawList.innerHTML += `
+          <tr>
+            <td><code style="color: var(--color-primary);">${n.ID}</code></td>
+            <td><span class="badge-type ${typeClass}">${n.Type}</span></td>
+            <td>${escapeHtml(n.Message)}</td>
+            <td><code style="color: var(--text-muted); font-size:12px;">${n.Timestamp}</code></td>
+          </tr>
+        `;
+      });
+    }
+
+    async function addNotification(event) {
+      event.preventDefault();
+      const type = document.getElementById('notif-type').value;
+      const message = document.getElementById('notif-message').value;
+
+      try {
+        const res = await fetch('/api/notifications', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ Type: type, Message: message })
+        });
+        const data = await res.json();
+        if (data.success) {
+          renderPriorityLists(data.all, data.priority);
+          document.getElementById('notif-message').value = '';
+        }
+      } catch (e) {
+        console.error("Failed to add notification", e);
+      }
+    }
+
+    // --- Scheduler / Knapsack logic ---
+    let currentDepots = [];
+    let currentVehicles = [];
+    let selectedDepotId = null;
+
+    async function loadScheduler() {
+      try {
+        const res = await fetch('/api/schedule');
+        const data = await res.json();
+        if (data.success) {
+          currentDepots = data.depots;
+          currentVehicles = data.vehicles;
+          
+          renderDepotCards();
+          if (currentDepots.length > 0) {
+            selectDepot(currentDepots[0].ID);
+          }
+        }
+      } catch (e) {
+        console.error("Failed to load schedule data", e);
+      }
+    }
+
+    function renderDepotCards() {
+      const list = document.getElementById('depots-picker-list');
+      list.innerHTML = '';
+      currentDepots.forEach(depot => {
+        const activeClass = selectedDepotId === depot.ID ? 'active' : '';
+        // Find tasks for this depot
+        const tasksCount = currentVehicles.filter(v => v.DepotID === depot.ID).length;
+        list.innerHTML += `
+          <div class="depot-card ${activeClass}" onclick="selectDepot(${depot.ID})">
+            <h4>🏢 Depot #${depot.ID}</h4>
+            <p>Mechanic Capacity: <strong>${depot.MechanicHours}h</strong></p>
+            <p>Assigned Tasks: <strong>${tasksCount}</strong></p>
+          </div>
+        `;
+      });
+    }
+
+    function selectDepot(depotId) {
+      selectedDepotId = depotId;
+      renderDepotCards();
+      
+      // Load pending tasks table
+      const depotTasks = currentVehicles.filter(v => v.DepotID === depotId);
+      const list = document.getElementById('pending-tasks-list');
+      list.innerHTML = '';
+      
+      depotTasks.forEach(task => {
+        list.innerHTML += `
+          <tr data-task-id="${task.TaskID}">
+            <td><code style="color: var(--color-primary);">${task.TaskID}</code></td>
+            <td><input type="number" class="task-duration" value="${task.Duration}" style="padding:6px; font-size:13px;" /></td>
+            <td><input type="number" class="task-impact" value="${task.Impact}" style="padding:6px; font-size:13px;" /></td>
+            <td><button class="btn btn-secondary" style="padding:4px 8px; font-size:11px;" onclick="deleteTaskRow('${task.TaskID}')"><i class="fa-solid fa-trash"></i></button></td>
+          </tr>
+        `;
+      });
+
+      // Clear results
+      document.getElementById('schedule-empty-state').style.display = 'block';
+      document.getElementById('schedule-results').style.display = 'none';
+    }
+
+    function addNewTaskInput() {
+      const list = document.getElementById('pending-tasks-list');
+      const tempId = 'new_' + Math.random().toString(36).substring(2, 7);
+      list.innerHTML += `
+        <tr data-task-id="${tempId}">
+          <td><input type="text" class="task-id-field" value="${tempId}" style="padding:6px; font-size:13px;" /></td>
+          <td><input type="number" class="task-duration" value="5" style="padding:6px; font-size:13px;" /></td>
+          <td><input type="number" class="task-impact" value="10" style="padding:6px; font-size:13px;" /></td>
+          <td><button class="btn btn-secondary" style="padding:4px 8px; font-size:11px;" onclick="deleteTaskRow('${tempId}')"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `;
+    }
+
+    function deleteTaskRow(taskId) {
+      const row = document.querySelector(`tr[data-task-id="${taskId}"]`);
+      if (row) row.remove();
+    }
+
+    async function runSchedulerOptimization() {
+      const rows = document.querySelectorAll('#pending-tasks-list tr');
+      const tasks = [];
+      rows.forEach(row => {
+        const idInput = row.querySelector('.task-id-field');
+        const id = idInput ? idInput.value : row.getAttribute('data-task-id');
+        const duration = parseInt(row.querySelector('.task-duration').value, 10);
+        const impact = parseInt(row.querySelector('.task-impact').value, 10);
+        tasks.push({ TaskID: id, Duration: duration, Impact: impact });
+      });
+
+      const depot = currentDepots.find(d => d.ID === selectedDepotId);
+      const capacity = depot ? depot.MechanicHours : 60;
+
+      try {
+        const res = await fetch('/api/schedule/solve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ capacity, tasks })
+        });
+        const data = await res.json();
+        if (data.success) {
+          renderScheduleResults(data.result);
+        }
+      } catch (e) {
+        console.error("Failed to run optimization", e);
+      }
+    }
+
+    function renderScheduleResults(result) {
+      document.getElementById('schedule-empty-state').style.display = 'none';
+      document.getElementById('schedule-results').style.display = 'block';
+
+      document.getElementById('result-max-impact').innerText = result.maxImpact;
+      document.getElementById('result-total-duration').innerText = `${result.totalDuration}h`;
+
+      const list = document.getElementById('chosen-tasks-list');
+      list.innerHTML = '';
+      result.selectedTasks.forEach(task => {
+        list.innerHTML += `
+          <tr>
+            <td><code style="color: var(--color-success); font-weight:600;">${task.TaskID}</code></td>
+            <td>${task.Duration} hours</td>
+            <td><strong>${task.Impact}</strong></td>
+          </tr>
+        `;
+      });
+    }
+
+    // --- Markdown Documentation reader ---
+    async function loadDoc(docType) {
+      document.getElementById('doc-design-btn').className = docType === 'design' ? 'btn' : 'btn btn-secondary';
+      document.getElementById('doc-walkthrough-btn').className = docType === 'walkthrough' ? 'btn' : 'btn btn-secondary';
+
+      try {
+        const res = await fetch(`/api/docs/${docType}`);
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('markdown-viewer').innerHTML = marked.parse(data.content);
+        }
+      } catch (e) {
+        document.getElementById('markdown-viewer').innerHTML = `<p style="color: var(--color-warning);">Failed to load documentation: ${e.message}</p>`;
+      }
+    }
+
+    // Helper utilities
+    function escapeHtml(text) {
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+      return text.replace(/[&<>'"]/g, m => map[m]);
+    }
+  </script>
+</body>
+</html>
